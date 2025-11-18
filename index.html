@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca de la Sagrada Orden Templaria</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; background: #f2f2f2; }
+h1 { text-align: center; }
+.container { max-width: 700px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+button { padding: 10px 15px; margin-top: 10px; cursor: pointer; }
+.file-list { margin-top: 20px; }
+.file-item { padding: 10px; background: #eee; margin-bottom: 10px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Biblioteca de la Sagrada Orden Templaria</h1>
+
+<h2>Subir Libro</h2>
+<input type="file" id="fileInput">
+<button onclick="uploadFile()">Subir</button>
+
+<h2>Libros Guardados</h2>
+<div id="fileList" class="file-list"></div>
+</div>
+
+<script>
+function uploadFile() {
+    const input = document.getElementById('fileInput');
+    if (!input.files.length) return alert('Selecciona un archivo primero');
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const stored = JSON.parse(localStorage.getItem('library') || '[]');
+        stored.push({ name: file.name, data: e.target.result });
+        localStorage.setItem('library', JSON.stringify(stored));
+        renderList();
+    };
+    reader.readAsDataURL(file);
+}
+
+function downloadFile(data, name) {
+    const link = document.createElement('a');
+    link.href = data;
+    link.download = name;
+    link.click();
+}
+
+function renderList() {
+    const list = JSON.parse(localStorage.getItem('library') || '[]');
+    const container = document.getElementById('fileList');
+    container.innerHTML = '';
+    list.forEach((f, i) => {
+        const div = document.createElement('div');
+        div.className = 'file-item';
+        div.innerHTML = `
+            <strong>${f.name}</strong><br>
+            <button onclick="downloadFile('${f.data}', '${f.name}')">Descargar</button>
+            <button onclick="deleteFile(${i})">Eliminar</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function deleteFile(index) {
+    const list = JSON.parse(localStorage.getItem('library') || '[]');
+    list.splice(index, 1);
+    localStorage.setItem('library', JSON.stringify(list));
+    renderList();
+}
+
+renderList();
+</script>
+
+</body>
+</html>
